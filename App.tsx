@@ -1,10 +1,9 @@
-
 import React, { useState, useEffect } from 'react';
 import { Tournament, Team, Match, AppView } from './types';
 import { CreateTournamentForm, MatchManager, TeamEditor, TournamentList, OrganizerDashboard } from './components/Organizer';
 import { FanZone } from './components/FanZone';
 import { MatchCard, MatchDetailModal } from './components/Shared';
-import { LayoutGrid, Trophy, Home, Settings, LogOut, Edit2, ChevronLeft, MapPin } from 'lucide-react';
+import { LayoutGrid, Trophy, Home, Settings, LogOut, Edit2, ChevronLeft, MapPin, Share2 } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 
 // --- Helper: Time Scheduling ---
@@ -351,6 +350,25 @@ export default function App() {
      return m.round === maxRound;
   };
 
+  const handleShare = async () => {
+    if (!activeTournament) return;
+    const shareData = {
+      title: activeTournament.name,
+      text: `Check out the latest updates from ${activeTournament.name} on KhelMaidan!`,
+      url: `https://khelmaidan.app/tournament/${activeTournament.id}`,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+        alert('Tournament link copied to clipboard!');
+      }
+    } catch (err) {
+      console.error('Error sharing:', err);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-24 md:pb-0">
       
@@ -384,10 +402,23 @@ export default function App() {
            </div>
         </div>
         
-        {/* Desktop Nav */}
-        <div className="hidden md:flex gap-3 bg-slate-100 p-1 rounded-full">
-           <button onClick={() => { setView(AppView.HOME); setIsOrganizerMode(false); setActiveTournamentId(null); setSelectedMatch(null); }} className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${!isOrganizerMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>Fan Zone</button>
-           <button onClick={() => { setView(AppView.ORGANIZER); setIsOrganizerMode(true); }} className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${isOrganizerMode ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>Organizer</button>
+        <div className="flex items-center gap-3">
+          {activeTournament && (
+            <button 
+              onClick={handleShare}
+              className="p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all flex items-center gap-2"
+              title="Share Tournament"
+            >
+              <Share2 size={20} />
+              <span className="hidden sm:inline text-xs font-bold">Share</span>
+            </button>
+          )}
+
+          {/* Desktop Nav */}
+          <div className="hidden md:flex gap-3 bg-slate-100 p-1 rounded-full">
+            <button onClick={() => { setView(AppView.HOME); setIsOrganizerMode(false); setActiveTournamentId(null); setSelectedMatch(null); }} className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${!isOrganizerMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>Fan Zone</button>
+            <button onClick={() => { setView(AppView.ORGANIZER); setIsOrganizerMode(true); }} className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${isOrganizerMode ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>Organizer</button>
+          </div>
         </div>
       </header>
 
